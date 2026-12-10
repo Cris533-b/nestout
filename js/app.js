@@ -352,8 +352,10 @@
     FILTRO = { escuela: query.escuela || '', max: query.max || '' };
     return `<div class="wrap">${head('Cuartos para estudiantes', 'Filtra por escuela y presupuesto. Las reseñas las escriben estudiantes que vivieron ahí.')}
       <div class="layout section-tight" style="padding-top:8px">
-        <aside class="aside panel">
-          <form class="form" data-live="filtros" aria-label="Filtros">
+        <aside class="aside">
+          <details class="panel filtros" ${window.innerWidth > 860 || FILTRO.escuela || FILTRO.max ? 'open' : ''}>
+          <summary>${ic('search', 18)} Filtros</summary>
+          <form class="form" data-live="filtros" aria-label="Filtros" style="margin-top:16px">
             <label class="field"><span>Cerca de</span><select class="input" name="escuela">${escuelaOptions(FILTRO.escuela, 'Cualquier escuela')}</select></label>
             <label class="field"><span>Presupuesto máximo</span><input class="input" type="number" name="max" min="0" step="100" inputmode="numeric" value="${esc(FILTRO.max)}" placeholder="Ej. 3500"></label>
             <label class="field"><span>Tipo</span><select class="input" name="tipo"><option value="">Todos</option><option value="privado">Cuarto privado</option><option value="compartido">Cuarto compartido</option><option value="depa">Departamento</option></select></label>
@@ -361,6 +363,7 @@
             <label class="check"><input type="checkbox" name="sinAval"> Sin aval</label>
             <label class="check"><input type="checkbox" name="verificado"> Solo arrendadores verificados</label>
           </form>
+          </details>
         </aside>
         <div class="content" id="lista">${listaCuartos()}</div>
       </div></div>`;
@@ -1146,10 +1149,14 @@
     if (!READY) { render(); return; }
     const { data } = await sb.auth.getSession();
     SESSION = data.session;
+    const codigo = /[?&]code=([^&#]+)/.exec(location.search);
+    if (codigo && !SESSION) {
+      try { const r = await sb.auth.exchangeCodeForSession(decodeURIComponent(codigo[1])); if (!r.error) SESSION = r.data.session; } catch (e) { console.error(e); }
+    }
     const vieneDeCorreo = /access_token=|error_description=/.test(location.hash) || /[?&](code|error)=/.test(location.search);
     if (vieneDeCorreo) {
-      const errLink = /error_description=([^&]+)/.exec(location.hash);
-      history.replaceState(null, '', location.pathname + (SESSION ? '#/registro' : '#/registro'));
+      const errLink = /error_description=([^&]+)/.exec(location.hash) || (codigo && !SESSION);
+      history.replaceState(null, '', location.pathname + '#/registro');
       if (errLink && !SESSION) setTimeout(() => toast('El enlace ya no sirve (caducó o ya se usó). Pide uno nuevo.'), 300);
     }
     try { await loadMe(); } catch (e) { console.error(e); }
