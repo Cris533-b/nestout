@@ -15,7 +15,7 @@
   /* ---------- Supabase ---------- */
   const READY = !!(C.url && C.key && window.supabase);
   const sb = READY ? window.supabase.createClient(C.url, C.key, {
-    auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+    auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
   }) : null;
   let SESSION = null;
   let ME = null;
@@ -689,11 +689,7 @@
         return wrapTop(1, `<div class="form">
           <span class="ico" style="color:var(--accent-dark)">${ic('mail', 36)}</span>
           <h2 class="h-md">Revisa tu correo</h2>
-          <p class="muted">Te mandamos un enlace a <b>${esc(SENT_TO)}</b>. Ábrelo <b>en este mismo navegador</b> y entrarás directo. Si no llega en unos minutos, revisa la carpeta de spam.</p>
-          <form class="form" data-form="otp">
-            <label class="field"><span>¿Te llegó un código de 6 dígitos? Escríbelo aquí</span><input class="input" name="token" inputmode="numeric" maxlength="10" autocomplete="one-time-code" style="max-width:240px;font-size:20px;letter-spacing:3px"></label>
-            <button class="btn btn-primary" type="submit" style="align-self:flex-start">Entrar con código</button>
-          </form>
+          <p class="muted">Te mandamos un enlace a <b>${esc(SENT_TO)}</b>. Ábrelo en el celular o computadora donde quieras usar Nestout y entrarás directo. Si no llega en unos minutos, revisa la carpeta de spam.</p>
           <button class="btn btn-ghost btn-sm" data-act="otro-correo" style="align-self:flex-start">${ic('back', 16)} Usar otro correo</button>
         </div>`);
       }
@@ -1150,7 +1146,12 @@
     if (!READY) { render(); return; }
     const { data } = await sb.auth.getSession();
     SESSION = data.session;
-    if (/[?&](code|error)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+    const vieneDeCorreo = /access_token=|error_description=/.test(location.hash) || /[?&](code|error)=/.test(location.search);
+    if (vieneDeCorreo) {
+      const errLink = /error_description=([^&]+)/.exec(location.hash);
+      history.replaceState(null, '', location.pathname + (SESSION ? '#/registro' : '#/registro'));
+      if (errLink && !SESSION) setTimeout(() => toast('El enlace ya no sirve (caducó o ya se usó). Pide uno nuevo.'), 300);
+    }
     try { await loadMe(); } catch (e) { console.error(e); }
     if (SESSION && !ME && !/^#\/(registro|privacidad)/.test(location.hash)) location.hash = '#/registro';
     sb.auth.onAuthStateChange((ev, s) => {
