@@ -2,79 +2,53 @@
 
 **Independízate con un plan.** Cuartos, roomies, muebles y una comunidad solo para estudiantes verificados en México.
 
-Esta es la primera versión del sitio. Funciona completa en el navegador y se puede publicar gratis en GitHub Pages, sin instalar nada.
+Sitio: https://cris533-b.github.io/nestout/
 
-## Qué incluye
+## Cómo funciona
 
-| Sección | Qué hace |
-|---|---|
-| Inicio | Presentación, buscador por escuela y presupuesto, módulos, verificación y comunidad |
-| Cuartos | Lista con filtros (escuela, precio, tipo, amueblado, sin aval, verificado) y página de detalle con reseñas |
-| Roomies | Test de convivencia y matches ordenados por % de compatibilidad |
-| Muebles | Compraventa entre estudiantes por categoría y publicación de muebles propios |
-| Comunidad | Publicaciones, likes, comentarios, temas y botón de reportar |
-| Mi plan | Checklist para mudarte (guarda tu avance) y calculadora "¿Me alcanza para vivir solo?" |
-| Mensajes | Chat con arrendadores, roomies y vendedores |
-| Verifícate | Registro en 3 pasos: datos, correo institucional o credencial + selfie, y código |
-| Perfil | Insignia, permisos según tu edad, cuartos guardados, cerrar sesión y borrar datos |
-| Aliados | Página para arrendadores, escuelas, mueblerías, marcas, pólizas y empleo (el modelo de negocio) |
-| Aviso de privacidad | Borrador para que lo revise un abogado |
+- **Frontend:** HTML, CSS y JavaScript puro, publicado en GitHub Pages (sin compilación).
+- **Backend:** [Supabase](https://supabase.com) — proyecto `nestout` (`hkidoosarafybhxqflln`): base de datos Postgres, inicio de sesión por correo y almacenamiento privado de credenciales.
+- La llave de `js/config.js` es la *publishable key*: es pública por diseño. La seguridad la ponen las reglas RLS de la base de datos.
 
-### Reglas para menores de 18
+## Verificación de estudiantes
 
-Los usuarios de prepa menores de edad pueden leer, publicar y comentar en la comunidad, y usar Mi plan y ver cuartos. **No** tienen mensajes privados, roomies ni compraventa. Esas funciones se activan solas al cumplir 18, según la fecha de nacimiento.
+1. La persona entra con su correo (enlace mágico, sin contraseña).
+2. Si es **correo escolar** (no Gmail, Hotmail, Outlook, Yahoo, etc.), queda verificada al instante.
+3. Si es **correo personal**, sube credencial + selfie a un almacenamiento privado y queda **en revisión**. El admin la aprueba o rechaza en `#/admin` y las fotos se borran.
+4. La verificación vence cada semestre (31 de enero / 31 de julio). Con correo escolar se renueva sola al entrar.
 
-## Importante: esto es una versión demo
+Las reglas las aplica la base de datos, no el navegador: nadie puede verificarse, cambiar su fecha de nacimiento ni hacerse admin desde la página.
 
-- Los cuartos, roomies, muebles y publicaciones son **datos de ejemplo** (`js/data.js`).
-- Todo lo que hace el usuario se guarda **solo en su navegador** (localStorage). Otra persona no ve lo que tú publicas.
-- El código de verificación aparece en pantalla, porque aún no hay servidor que mande correos.
-- Las fotos de la credencial no se suben a ningún lado.
-- El formulario de aliados todavía no envía nada.
+## Qué puede hacer cada quien
 
-Para que sea una plataforma real (cuentas, publicaciones compartidas, correos de verificación) hace falta un backend. Mira "Siguientes pasos".
+| | Sin cuenta | En revisión | Verificado menor de 18 | Verificado 18+ |
+|---|---|---|---|---|
+| Ver cuartos, comunidad, Mi plan | ✓ | ✓ | ✓ | ✓ |
+| Publicar, comentar, reseñar, like | | | ✓ | ✓ |
+| Ver contacto de arrendadores | | | | ✓ |
+| Mensajes privados, roomies, vender muebles | | | | ✓ |
 
-## Cómo publicarlo en GitHub Pages
+## Panel de administración
 
-1. Crea una cuenta en [github.com](https://github.com) si no tienes.
-2. Arriba a la derecha: **+ → New repository**. Nombre: `nestout`. Déjalo **Public** y dale **Create repository**.
-3. En la página del repositorio: **uploading an existing file**. Arrastra **todo el contenido** de esta carpeta (`index.html`, `css`, `js`, `assets`, `README.md`, `.nojekyll`) y dale **Commit changes**.
-   - Arrastra lo que hay *dentro* de la carpeta, no la carpeta misma. `index.html` debe quedar en la raíz.
-   - Si no ves `.nojekyll` porque es un archivo oculto, no pasa nada: el sitio funciona igual.
-4. Ve a **Settings → Pages**. En "Branch" elige `main` y carpeta `/ (root)`. Dale **Save**.
-5. Espera 1 o 2 minutos y recarga. Arriba te aparecerá el enlace: `https://TU-USUARIO.github.io/nestout/`.
+`#/admin` (solo para perfiles con `is_admin = true`): aprobar credenciales, ver reportes, ver solicitudes de aliados y publicar cuartos (con contacto que solo ven verificados mayores de edad). Los admins también pueden ocultar publicaciones y desactivar cuartos.
 
-Para actualizarlo, vuelve a subir los archivos que cambiaste.
+## Pendientes antes de abrirlo al público
 
-### Usar tu propio dominio (opcional)
+1. **Correo propio (SMTP).** El correo incluido en Supabase es solo para pruebas: envía únicamente a los miembros del equipo del proyecto y muy pocos mensajes por hora. Hay que conectar un proveedor (Resend, Brevo, etc.) en *Authentication → Emails → SMTP Settings*. Para eso conviene comprar el dominio (nestout.mx o similar).
+2. **Aviso de privacidad** revisado por un abogado (`#/privacidad` es un borrador).
+3. Revisar en *Supabase → Advisors* que no haya avisos nuevos.
 
-Si compras `nestout.com` o `nestout.mx`, en **Settings → Pages → Custom domain** escribe el dominio y sigue las instrucciones de DNS que te da GitHub.
-
-## Cómo editar cosas
-
-- **Textos de las páginas:** `js/app.js`. Cada sección está en un bloque `VIEWS.nombre`.
-- **Cuartos, roomies, muebles, publicaciones de ejemplo, escuelas y checklist:** `js/data.js`.
-- **Colores y estilos:** `css/styles.css`. Los colores principales están al inicio (`--accent`, `--sun`, `--ink`).
-- **Logo / icono de la pestaña:** `assets/favicon.svg`.
-
-## Siguientes pasos para hacerlo real
-
-1. **Backend con cuentas:** [Supabase](https://supabase.com) o [Firebase](https://firebase.google.com) tienen plan gratis. Dan inicio de sesión con código por correo, base de datos y almacenamiento de fotos.
-2. **Verificación real:** mandar el código al correo institucional, revisar a mano las credenciales al principio, y borrar las fotos después de aprobar.
-3. **Moderación:** que los reportes lleguen a un panel donde los revises.
-4. **Formulario de aliados:** conéctalo gratis con [Formspree](https://formspree.io) para que te lleguen los contactos a tu correo.
-5. **Aviso de privacidad:** completar los datos entre corchetes y que lo revise un abogado antes de lanzar.
-
-## Estructura
+## Archivos
 
 ```
-nestout/
-├── index.html        Página única (la navegación usa #/ruta)
-├── .nojekyll         Para que GitHub Pages sirva los archivos tal cual
-├── css/styles.css
-├── js/data.js        Datos de ejemplo
-├── js/app.js         Toda la lógica
-└── assets/favicon.svg
+index.html            Página única (rutas con #/)
+css/styles.css
+js/config.js          URL y llave pública de Supabase
+js/data.js            Escuelas y checklist
+js/app.js             Toda la lógica
+supabase/schema.sql   Esquema completo (tablas, RLS, funciones)
+supabase/03_permisos_borrar.sql
+supabase/04_endurecer.sql
 ```
 
-Hecho con HTML, CSS y JavaScript puro, sin dependencias.
+Mi plan (checklist y presupuesto) y los cuartos guardados se quedan en el navegador de cada persona.

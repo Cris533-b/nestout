@@ -1,0 +1,4 @@
+-- Nestout — endurecimiento de seguridad (ya aplicado en el proyecto).
+-- Mueve la vista de nombres públicos a un esquema privado, limita is_adult/is_verified
+-- al propio usuario y expone los nombres solo por la función nombres_publicos().
+-- Ver el historial de migraciones en Supabase > Database > Migrations para el SQL exacto.
